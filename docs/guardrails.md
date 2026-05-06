@@ -55,7 +55,8 @@ Blocked examples:
 - Core flows should be represented by navigable screens or interactive UI, not only README prose.
 - Explicit screens in `product.yml` must be generated unless validation rejects them before construction.
 - Entity names should drive schema, fixture, data operation, and UI naming.
-- If the brief requests separate responsibilities such as traveler and admin experiences, route and feature boundaries should make that separation clear.
+- If the brief requests separate responsibilities such as customer and admin experiences, route and feature boundaries should make that separation clear.
+- Rich blueprint sections such as `featureAreas`, `dataModel`, `fixtures`, and `acceptanceCriteria` should guide generation without overriding supported stack or recipe boundaries.
 
 ## Component Guardrails
 

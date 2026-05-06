@@ -11,12 +11,18 @@ Intake -> Normalize -> Validate -> Infer -> Select Recipes -> Generate -> Instal
 Supported start modes:
 
 - `scaffold.yml`
+- `product.yml` loaded with `--product`
+- bundled product examples loaded with `--example`
 - Interactive questions
 - Natural-language prompt converted into YAML for approval
+
+Rich MVP intake may include required features, role-specific app areas, data models, realistic fixtures, component guidance, and acceptance criteria.
 
 ## Normalize
 
 Every start mode must become the same internal blueprint before planning.
+
+When normalizing a rich product brief, preserve the required top-level fields and pass rich optional sections through as product context. Do not flatten `featureAreas`, `dataModel`, or `acceptanceCriteria` into vague prose.
 
 ## Validate
 
@@ -29,6 +35,8 @@ Validation also checks that selected recipes can satisfy the design-system, comp
 When `product.yml` is present, the agent infers product archetype, MVP screens, user flows, and placeholder data.
 
 `requiredFeatures` is treated differently from inferred context: each item is an acceptance criterion that must be mapped to generated UI, data, tests, docs, or an explicit reported blocker.
+
+For multi-role briefs, inference should respect role boundaries. Customer-facing workflows and admin or operator workflows should become separate route groups and feature boundaries when the product brief asks for that separation.
 
 ## Select Recipes
 

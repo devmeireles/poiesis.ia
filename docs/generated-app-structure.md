@@ -47,6 +47,7 @@ generated-app/
 - `src/pages` is generated for Pages Router.
 - MVP screens come from `product.yml` inference.
 - Required MVP features from `product.yml` must map to routes, feature modules, components, data contracts, fixtures, tests, or an explicit reported blocker.
+- Rich product briefs may imply role-specific route groups such as customer-facing routes and admin or operator routes. Keep those route groups explicit in the generated app structure.
 - Storybook stories are generated for atoms, molecules, and organisms only.
 - Token setup is generated for every app.
 - Data access files depend on the selected backend and source.

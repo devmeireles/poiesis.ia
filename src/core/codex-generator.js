@@ -3,6 +3,7 @@ import { constants as fsConstants } from "node:fs";
 import { spawn } from "node:child_process";
 import { join, relative } from "node:path";
 import { inferArchetype, selectRecipes } from "./plan.js";
+import { toYaml } from "./yaml.js";
 
 export function defaultOutputDir({ scaffold, product }) {
   const name = scaffold.mode === "mvp" ? product.product?.name : "poiesis-app";
@@ -65,7 +66,7 @@ function createCodexPrompt({ scaffold, product, plan, runDir, outputDir }) {
   const recipes = selectRecipes(scaffold);
   const archetype = scaffold.mode === "mvp" ? inferArchetype(product) : "none";
   const productBlock = scaffold.mode === "mvp"
-    ? [
+    ? `${[
         `Product name: ${product.product.name}`,
         `Product summary: ${product.product.summary}`,
         `Product domain: ${product.product.domain ?? "unspecified"}`,
@@ -78,7 +79,7 @@ function createCodexPrompt({ scaffold, product, plan, runDir, outputDir }) {
         `Explicit screens: ${Array.isArray(product.screens) && product.screens.length > 0 ? product.screens.join(", ") : "infer from required features, flows, and entities"}`,
         `Design direction: ${product.design?.direction ?? "derive a domain-specific visual direction from product context"}`,
         `Tone: ${product.tone?.preset ?? "professional"}${product.tone?.custom ? ` (${product.tone.custom})` : ""}`
-      ].join("\n")
+      ].join("\n")}${formatAdditionalProductContext(product)}`
     : "No product brief; generate a scaffold-only app.";
 
   return `# Poiesis.ia Codex Construction Prompt
@@ -195,6 +196,23 @@ function indent(value) {
     .split("\n")
     .map((line) => `> ${line}`)
     .join("\n");
+}
+
+function formatAdditionalProductContext(product) {
+  const summarizedKeys = new Set([
+    "product",
+    "audience",
+    "goals",
+    "requiredFeatures",
+    "coreFlows",
+    "entities",
+    "screens",
+    "design",
+    "tone"
+  ]);
+  const extraEntries = Object.entries(product).filter(([key]) => !summarizedKeys.has(key));
+  if (extraEntries.length === 0) return "";
+  return `\n\nAdditional product detail:\n\`\`\`yaml\n${toYaml(Object.fromEntries(extraEntries))}\n\`\`\``;
 }
 
 export async function ensureRunDir(runDir) {

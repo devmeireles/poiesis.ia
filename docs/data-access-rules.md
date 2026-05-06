@@ -85,6 +85,8 @@ Fixtures should be:
 - valid against Zod schemas
 - easy to replace with a real adapter later
 
+For rich product briefs, fixture data should also reflect the optional `fixtures` and `dataModel` sections. If those sections declare domain-specific records or operations, generated fixtures and services should use that vocabulary instead of generic records.
+
 ## External Services
 
 When `source: http-client`, Poiesis.ia should generate the full connection flow:

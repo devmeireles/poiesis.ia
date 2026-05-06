@@ -99,6 +99,8 @@ Validation happens after normalization and before recipe planning.
 - `requiredFeatures` must not use vague catch-all items such as `etc`, `dashboard`, `app`, or `make it modern`.
 - `screens` is optional, but when provided each item must be non-empty.
 - `design.direction` is optional but recommended to prevent generic output; it guides token and layout decisions without overriding architecture.
+- Rich optional sections such as `personas`, `application`, `featureAreas`, `dataModel`, `fixtures`, `visualDesign`, `componentPlan`, `acceptanceCriteria`, and `outOfScope` are allowed as generation context.
+- Rich optional sections must not contradict validated scaffold choices, add unsupported providers, request live external services in fixture mode, or move responsibilities outside recipe-owned boundaries.
 
 ## Failure Behavior
 

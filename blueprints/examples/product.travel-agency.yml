@@ -1,0 +1,585 @@
+product:
+  name: TravelBuddy
+  summary: Smart travel agency platform that helps travelers describe their trip preferences and receive curated destination suggestions while giving admins a complete destination and tagging console.
+  domain: travel agency
+
+audience:
+  primary: travelers who want personalized destination ideas without heavy planning
+  roles:
+    - traveler
+    - admin
+
+goals:
+  - Give travelers an attractive, lightweight site where they can sign in, create a travel profile, and explore destination suggestions.
+  - Turn traveler preferences into clear, explainable destination matches.
+  - Help admins manage destination content, tags, traveler profiles, and suggestion quality from a dedicated panel.
+  - Keep the first-run MVP realistic with deterministic fixtures, typed contracts, and domain-specific UI.
+
+requiredFeatures:
+  - Public travel site with attractive destination-led landing experience.
+  - Mocked authentication with traveler and admin role paths.
+  - Traveler onboarding profile that invites authenticated users to share preferences before showing recommendations.
+  - Preference questionnaire covering trip style, budget, dates, party size, origin, interests, climate, pace, accessibility needs, and accommodation style.
+  - Personalized destination suggestions generated from traveler preferences with clear match reasons.
+  - Destination explorer where travelers can browse, filter, and inspect destination details.
+  - Traveler dashboard showing profile completeness, saved preferences, suggested destinations, and next recommended action.
+  - Admin dashboard with operational overview, content health, traveler activity, and suggestion quality signals.
+  - Admin tag management for creating, editing, grouping, and assigning destination tags.
+  - Admin destination management for creating, editing, publishing, archiving, and tagging destinations.
+  - Admin traveler management for reviewing traveler profiles and generated suggestions.
+  - Typed data contracts, Zod schemas, deterministic fixtures, and service-layer operations for all core entities.
+  - Responsive, polished, travel-specific interface that is smart, light, and inviting instead of a generic dashboard.
+
+coreFlows:
+  - Guest lands on the public site, reads the travel value proposition, and previews featured destinations.
+  - Guest signs in as a traveler using mocked auth.
+  - New traveler is invited to complete a travel profile before receiving suggestions.
+  - Traveler fills the preference questionnaire and sees profile completeness update.
+  - Traveler receives ranked destination suggestions with match score, reasons, estimated budget fit, best travel window, and recommended trip style.
+  - Traveler browses all destinations and filters by region, budget tier, climate, travel style, tags, and best season.
+  - Traveler opens a destination detail page to compare highlights, ideal traveler fit, estimated cost, sample itinerary, and matching tags.
+  - Admin signs in and lands on a dedicated admin panel.
+  - Admin creates and edits destination tags.
+  - Admin creates a destination, assigns tags, sets travel metadata, and publishes it.
+  - Admin reviews traveler profiles and the generated suggestions each traveler received.
+
+entities:
+  - travelerProfile
+  - travelPreference
+  - destination
+  - destinationTag
+  - travelSuggestion
+  - adminUser
+  - itineraryHighlight
+  - profileQuestion
+
+screens:
+  - Site home
+  - Traveler sign in
+  - Traveler profile onboarding
+  - Traveler suggestions dashboard
+  - Destination explorer
+  - Destination detail
+  - Admin dashboard
+  - Admin tag manager
+  - Admin destination manager
+  - Admin traveler insights
+
+design:
+  direction: modern travel agency experience with airy destination imagery, crisp cards, light surfaces, smart recommendation cues, subtle map and itinerary motifs, and a denser but still calm admin panel.
+
+tone:
+  preset: friendly
+  custom: optimistic, useful, travel-savvy, concise, and never pushy; admin copy should be clear and operational.
+
+personas:
+  - id: traveler
+    name: Traveler
+    motivation: Wants inspiring but practical destination ideas based on budget, dates, interests, and travel style.
+    needs:
+      - Understand why a destination is recommended.
+      - Edit preferences without starting over.
+      - Browse destinations before committing to a plan.
+      - Keep the interface light, fast, and visually attractive.
+    permissions:
+      - Complete own travel profile.
+      - View own suggestions.
+      - Browse published destinations.
+      - Save or unsave destinations locally in the MVP.
+    successSignals:
+      - Profile completed.
+      - At least three relevant suggestions visible.
+      - Suggestions include understandable match reasons.
+
+  - id: admin
+    name: Travel Admin
+    motivation: Keeps destination inventory, tags, and recommendation inputs fresh and reliable.
+    needs:
+      - Create and organize destination tags.
+      - Publish or archive destinations.
+      - See which destinations and tags influence suggestions.
+      - Review traveler preference patterns.
+    permissions:
+      - Manage all tags.
+      - Manage all destinations.
+      - View traveler profiles and suggestion outcomes.
+      - Control destination publication status.
+    successSignals:
+      - Destination catalog is complete.
+      - Tags are reusable and consistently assigned.
+      - Admin can see content gaps and traveler demand.
+
+application:
+  areas:
+    site:
+      description: Public and authenticated traveler experience.
+      routePrefix: /
+      primaryRole: traveler
+      responsibility: Marketing, traveler onboarding, preference capture, destination discovery, and personalized suggestions.
+      routeGroups:
+        - route: /
+          name: Site home
+          purpose: Attract travelers with destination-led value proposition and preview recommendations.
+        - route: /sign-in
+          name: Traveler sign in
+          purpose: Mocked sign-in with traveler and admin demo role options.
+        - route: /profile
+          name: Traveler profile onboarding
+          purpose: Multi-section preference profile with completion state.
+        - route: /suggestions
+          name: Traveler suggestions dashboard
+          purpose: Ranked destination recommendations with match reasons.
+        - route: /destinations
+          name: Destination explorer
+          purpose: Browse and filter published destinations.
+        - route: /destinations/[destinationId]
+          name: Destination detail
+          purpose: Inspect one destination in depth.
+
+    admin:
+      description: Dedicated operational console for destination and recommendation content.
+      routePrefix: /admin
+      primaryRole: admin
+      responsibility: Tag management, destination management, traveler insight review, and application control.
+      routeGroups:
+        - route: /admin
+          name: Admin dashboard
+          purpose: Overview of catalog health, active tags, published destinations, traveler profiles, and suggestion coverage.
+        - route: /admin/tags
+          name: Admin tag manager
+          purpose: Create, edit, group, search, and assign tags.
+        - route: /admin/destinations
+          name: Admin destination manager
+          purpose: Create, edit, publish, archive, and tag destinations.
+        - route: /admin/travelers
+          name: Admin traveler insights
+          purpose: Review traveler profiles and suggestion outcomes.
+
+  navigation:
+    site:
+      primary:
+        - Home
+        - Destinations
+        - My profile
+        - Suggestions
+      authenticatedCta: View suggestions
+      guestCta: Start planning
+    admin:
+      primary:
+        - Overview
+        - Destinations
+        - Tags
+        - Travelers
+      utility:
+        - View site
+        - Sign out
+
+featureAreas:
+  - id: site-home
+    name: Public travel site
+    role: traveler
+    description: Attractive landing experience that sells the promise of smart, low-friction destination matching.
+    requirements:
+      - First viewport must clearly show TravelBuddy as a travel agency, not a generic SaaS app.
+      - Include destination-led visual treatment through generated or placeholder travel imagery.
+      - Show three featured destinations with region, best season, price tier, and travel style tags.
+      - Include a lightweight explanation of how preference-based suggestions work.
+      - Primary CTA should invite users to start planning or sign in.
+    states:
+      - guest
+      - authenticated traveler with incomplete profile
+      - authenticated traveler with complete profile
+
+  - id: mocked-auth
+    name: Mocked role authentication
+    role: traveler and admin
+    description: First-run auth path that lets users enter as traveler or admin without external providers.
+    requirements:
+      - Sign-in screen offers traveler demo and admin demo.
+      - Traveler auth routes users toward profile onboarding when profile is incomplete.
+      - Admin auth routes users toward admin dashboard.
+      - Auth state should remain inside the auth feature boundary.
+
+  - id: traveler-profile
+    name: Traveler preference profile
+    role: traveler
+    description: Guided questionnaire used to collect meaningful trip preferences.
+    requirements:
+      - Capture trip styles such as adventure, relaxation, culture, food, nature, nightlife, family, and romantic.
+      - Capture budget tier, preferred date range, trip duration, party size, origin city, desired climate, pace, accommodation style, and accessibility needs.
+      - Show profile completeness and missing sections.
+      - Allow updating answers after initial completion.
+      - Persist answers through deterministic fixture-backed services in the MVP.
+    questionnaireSections:
+      - name: Trip basics
+        fields:
+          - origin city
+          - date window
+          - trip duration
+          - party size
+      - name: Budget and comfort
+        fields:
+          - budget tier
+          - accommodation style
+          - flexibility level
+      - name: Travel personality
+        fields:
+          - trip styles
+          - interests
+          - preferred pace
+          - climate preference
+      - name: Practical needs
+        fields:
+          - accessibility needs
+          - dietary notes
+          - travel constraints
+
+  - id: suggestions
+    name: Personalized travel suggestions
+    role: traveler
+    description: Recommendation surface that turns profile answers into ranked destination cards.
+    requirements:
+      - Show at least three ranked suggestions for a completed profile.
+      - Each suggestion includes match score, match reasons, budget fit, season fit, recommended trip length, and tags.
+      - Explain why the destination matches the traveler in plain language.
+      - Include empty state that invites incomplete travelers to finish the profile.
+      - Allow traveler to save a suggestion locally in the MVP.
+    recommendationSignals:
+      - matching travel styles
+      - overlapping tags and interests
+      - budget tier compatibility
+      - season and climate fit
+      - party-size suitability
+      - accessibility fit
+
+  - id: destination-explorer
+    name: Destination explorer
+    role: traveler
+    description: Browseable catalog of published destinations.
+    requirements:
+      - Filter by region, budget tier, climate, trip style, tags, and best season.
+      - Search by destination name, country, or highlight.
+      - Show cards with name, region, short description, tag chips, price tier, best season, and travel style fit.
+      - Destination detail shows highlights, ideal traveler, estimated cost, sample itinerary, and recommendation metadata.
+      - URL state should represent search and filters when URL state is enabled.
+
+  - id: admin-dashboard
+    name: Admin dashboard
+    role: admin
+    description: Operational overview for the travel agency team.
+    requirements:
+      - Show counts for published destinations, draft destinations, active tags, traveler profiles, and generated suggestions.
+      - Surface content gaps such as destinations without enough tags or destinations missing budget data.
+      - Show recent traveler profiles and top requested travel styles.
+      - Provide quick actions to create destination and create tag.
+
+  - id: admin-tags
+    name: Admin tag manager
+    role: admin
+    description: Controlled vocabulary for destination matching.
+    requirements:
+      - Create, edit, archive, and search tags.
+      - Tags have name, category, description, color intent, and active status.
+      - Tag categories include travel style, interest, climate, pace, season, accessibility, and audience.
+      - Show usage count for each tag.
+      - Prevent deleting a tag that is assigned to destinations; use archive instead.
+
+  - id: admin-destinations
+    name: Admin destination manager
+    role: admin
+    description: Destination catalog management.
+    requirements:
+      - Create and edit destination name, country, region, summary, long description, price tier, climate, best months, image label, status, and tags.
+      - Assign multiple tags to each destination.
+      - Add itinerary highlights and admin notes.
+      - Publish, draft, and archive status must be visible.
+      - Table view supports search, status filter, region filter, and tag filter.
+
+  - id: admin-travelers
+    name: Admin traveler insights
+    role: admin
+    description: Review traveler preferences and suggestion outcomes.
+    requirements:
+      - List traveler profiles with profile completeness, desired budget, party size, date window, and top interests.
+      - Open a profile summary panel with generated suggestions and match reasons.
+      - Show where recommendation coverage is weak.
+      - Keep traveler management read-only in the MVP.
+
+dataModel:
+  travelerProfile:
+    description: Authenticated traveler profile and preference state.
+    fields:
+      - id
+      - name
+      - email
+      - role
+      - originCity
+      - desiredRegions
+      - dateWindow
+      - tripDurationDays
+      - partySize
+      - budgetTier
+      - travelStyles
+      - interests
+      - climatePreference
+      - pace
+      - accommodationStyle
+      - accessibilityNeeds
+      - profileCompleteness
+      - savedDestinationIds
+      - updatedAt
+    operations:
+      - getCurrentTravelerProfile
+      - updateTravelerProfile
+      - listTravelerProfilesForAdmin
+
+  destination:
+    description: Travel destination content managed by admins and viewed by travelers.
+    fields:
+      - id
+      - name
+      - country
+      - region
+      - summary
+      - description
+      - priceTier
+      - climate
+      - bestMonths
+      - averageDailyBudget
+      - idealTripLengthDays
+      - imageLabel
+      - status
+      - tagIds
+      - highlights
+      - adminNotes
+      - createdAt
+      - updatedAt
+    operations:
+      - listPublishedDestinations
+      - getDestinationById
+      - listAdminDestinations
+      - createDestination
+      - updateDestination
+      - publishDestination
+      - archiveDestination
+
+  destinationTag:
+    description: Controlled labels that power filters and suggestion matching.
+    fields:
+      - id
+      - name
+      - category
+      - description
+      - colorIntent
+      - active
+      - usageCount
+    operations:
+      - listTags
+      - createTag
+      - updateTag
+      - archiveTag
+
+  travelSuggestion:
+    description: Ranked destination recommendation for a traveler.
+    fields:
+      - id
+      - travelerProfileId
+      - destinationId
+      - rank
+      - matchScore
+      - matchReasons
+      - budgetFit
+      - seasonFit
+      - styleFit
+      - accessibilityFit
+      - generatedAt
+    operations:
+      - generateSuggestionsForTraveler
+      - listSuggestionsForTraveler
+      - listSuggestionOutcomesForAdmin
+
+fixtures:
+  travelers:
+    - name: Maya Costa
+      role: traveler
+      originCity: Sao Paulo
+      budgetTier: moderate
+      tripDurationDays: 9
+      partySize: 2
+      travelStyles:
+        - culture
+        - food
+        - walkable cities
+      interests:
+        - local markets
+        - architecture
+        - boutique hotels
+      climatePreference: mild
+      pace: balanced
+      profileCompleteness: 92
+    - name: Noah Reed
+      role: traveler
+      originCity: Austin
+      budgetTier: flexible
+      tripDurationDays: 12
+      partySize: 4
+      travelStyles:
+        - family
+        - nature
+        - easy logistics
+      interests:
+        - beaches
+        - wildlife
+        - direct flights
+      climatePreference: warm
+      pace: relaxed
+      profileCompleteness: 76
+
+  destinationTags:
+    - name: Culture
+      category: interest
+      colorIntent: primary
+    - name: Food
+      category: interest
+      colorIntent: accent
+    - name: Beach
+      category: climate
+      colorIntent: info
+    - name: Family friendly
+      category: audience
+      colorIntent: success
+    - name: Boutique stays
+      category: accommodation
+      colorIntent: secondary
+    - name: Warm weather
+      category: climate
+      colorIntent: warning
+
+  destinations:
+    - name: Lisbon
+      country: Portugal
+      region: Western Europe
+      summary: Sunny, walkable city with food, viewpoints, tilework, and easy day trips.
+      priceTier: moderate
+      climate: mild coastal
+      bestMonths:
+        - April
+        - May
+        - September
+        - October
+      tagNames:
+        - Culture
+        - Food
+        - Boutique stays
+      idealTripLengthDays: 7
+      averageDailyBudget: 180
+      status: published
+      highlights:
+        - Alfama walking route
+        - Pastelaria tasting morning
+        - Sintra day trip
+    - name: Costa Rica Family Nature Route
+      country: Costa Rica
+      region: Central America
+      summary: Rainforest, beaches, wildlife, and comfortable family-friendly logistics.
+      priceTier: flexible
+      climate: warm tropical
+      bestMonths:
+        - December
+        - January
+        - February
+        - March
+      tagNames:
+        - Beach
+        - Family friendly
+        - Warm weather
+      idealTripLengthDays: 10
+      averageDailyBudget: 240
+      status: published
+      highlights:
+        - Arenal rainforest lodge
+        - Manuel Antonio beach day
+        - Wildlife night walk
+    - name: Kyoto Slow Culture Week
+      country: Japan
+      region: East Asia
+      summary: Temples, gardens, tea houses, quiet neighborhoods, and refined food experiences.
+      priceTier: premium
+      climate: seasonal
+      bestMonths:
+        - March
+        - April
+        - November
+      tagNames:
+        - Culture
+        - Food
+        - Boutique stays
+      idealTripLengthDays: 8
+      averageDailyBudget: 260
+      status: draft
+      highlights:
+        - Northern Higashiyama walk
+        - Tea ceremony booking
+        - Nishiki Market tasting route
+
+visualDesign:
+  principles:
+    - Site should feel airy, optimistic, and destination-led.
+    - Admin should be denser, scannable, and operational without losing the travel brand.
+    - Use imagery placeholders with meaningful labels instead of abstract decorative blocks.
+    - Use badges and match-score treatments to make recommendations feel smart.
+  preferredSurfaces:
+    - soft white content surfaces
+    - pale sky or mist backgrounds
+    - high-contrast text
+    - warm accent for CTAs
+    - cool accent for recommendation intelligence
+  avoid:
+    - generic SaaS dashboard hero
+    - dark corporate analytics theme
+    - purely decorative gradients
+    - travel cliches without functional content
+
+componentPlan:
+  atoms:
+    - MatchScoreBadge
+    - DestinationTagBadge
+    - BudgetTier
+    - SeasonPill
+    - ProfileCompleteness
+  molecules:
+    - DestinationCard
+    - PreferenceQuestionGroup
+    - SuggestionReasonList
+    - DestinationFilterBar
+    - AdminStatusToolbar
+    - TagEditorForm
+  organisms:
+    - SiteShell
+    - TravelerOnboardingFlow
+    - SuggestionsBoard
+    - DestinationExplorer
+    - AdminShell
+    - AdminDestinationTable
+    - AdminTagManager
+    - TravelerInsightsPanel
+
+acceptanceCriteria:
+  - Traveler and admin experiences are separated by route, navigation, copy, and feature boundaries.
+  - An authenticated traveler with no completed profile is guided to onboarding before suggestions.
+  - Completing preferences unlocks ranked destination suggestions.
+  - Suggestions include match score and at least three human-readable reasons.
+  - Destination explorer includes filters and realistic travel metadata.
+  - Admin can create and edit tags in the generated UI.
+  - Admin can create, edit, publish, archive, and tag destinations in the generated UI.
+  - Admin dashboard shows catalog health and traveler insight summaries.
+  - The generated app includes typed schemas, data contracts, fixtures, and service functions for traveler profiles, destinations, tags, and suggestions.
+  - The visual result clearly reads as a travel agency product on first viewport.
+  - The README of the generated app explains traveler demo flow, admin demo flow, and selected architecture.
+
+outOfScope:
+  - Real payment processing.
+  - Live booking inventory.
+  - Production authentication provider.
+  - Real AI service calls.
+  - External travel API integration.

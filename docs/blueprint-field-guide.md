@@ -197,6 +197,31 @@ design:
 
 Use this for visual tone, density, layout posture, and product atmosphere. Do not use it to request unsupported libraries, providers, backend behavior, or architecture changes.
 
+### Rich Optional Sections
+
+Flagship examples may include additional product detail when the app needs stronger generation context:
+
+- `personas`: user motivations, needs, permissions, and success signals
+- `application`: site areas, route groups, navigation, and role boundaries
+- `featureAreas`: detailed feature requirements, states, and interactions
+- `dataModel`: entity fields, relationships, and service operations
+- `fixtures`: deterministic sample data that should shape first-run content
+- `visualDesign`: product-specific visual principles and constraints
+- `componentPlan`: expected atoms, molecules, and organisms
+- `acceptanceCriteria`: end-to-end delivery checks
+- `outOfScope`: explicit non-goals for the MVP
+
+These sections should add implementation clarity without changing supported stack choices.
+
+When writing a rich product brief, preserve this order:
+
+1. Required delivery contract: `requiredFeatures`
+2. User journeys: `coreFlows`
+3. Domain objects: `entities` and `dataModel`
+4. Route and role structure: `screens` and `application`
+5. Implementation detail: `featureAreas`, `fixtures`, and `componentPlan`
+6. Product feel and boundaries: `design`, `visualDesign`, `tone`, `acceptanceCriteria`, and `outOfScope`
+
 ### `tone`
 
 Controls the language and product feeling of generated copy. It does not replace the design system and should not invent a totally new brand.

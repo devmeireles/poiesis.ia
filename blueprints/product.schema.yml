@@ -61,6 +61,51 @@ fields:
         type: string
         description: Concise visual direction that informs theme tokens, layout hierarchy, and component composition.
 
+  personas:
+    type: array
+    optional: true
+    description: Rich user personas, motivations, permissions, and success outcomes used by detailed product briefs and natural-language normalization.
+
+  application:
+    type: object
+    optional: true
+    description: Optional product architecture notes such as app areas, route groups, navigation, and role boundaries.
+
+  featureAreas:
+    type: array
+    optional: true
+    description: Detailed feature breakdown with requirements, states, interactions, and implementation notes.
+
+  dataModel:
+    type: object
+    optional: true
+    description: Optional domain-model details for schemas, fixtures, relationships, and generated data operations.
+
+  fixtures:
+    type: object
+    optional: true
+    description: Optional deterministic fixture guidance for realistic first-run data.
+
+  visualDesign:
+    type: object
+    optional: true
+    description: Optional visual principles, preferred surfaces, and design constraints for product-specific UI.
+
+  componentPlan:
+    type: object
+    optional: true
+    description: Optional atom, molecule, and organism suggestions for the generated component architecture.
+
+  acceptanceCriteria:
+    type: array
+    optional: true
+    description: End-to-end criteria the generated application should satisfy or explicitly report as blocked.
+
+  outOfScope:
+    type: array
+    optional: true
+    description: Explicit non-goals that should not be generated in the MVP.
+
   tone:
     type: object
     optional: true

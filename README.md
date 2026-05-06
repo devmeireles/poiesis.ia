@@ -27,27 +27,68 @@ Every input path should become the same internal blueprint before generation:
 - interactive answers
 - natural-language prompt converted into YAML for approval
 
-## Quick Start
+## Setup
 
-Clone the repository and start the interactive agent:
+Poiesis.ia is a Node.js CLI that writes blueprint files and can pass the validated construction prompt to Codex.
+
+Prerequisites:
+
+- Node.js 20+
+- npm, yarn, pnpm, or bun for generated apps
+- Codex CLI installed and authenticated when you want Poiesis.ia to construct the app files
+
+Clone the repository and install local dependencies:
 
 ```bash
 git clone https://github.com/devmeireles/poiesis.ia.git
 cd poiesis.ia
+npm install
+```
+
+Run the smoke check:
+
+```bash
+npm run check
+```
+
+Start the interactive agent:
+
+```bash
 npm start
 ```
 
-The agent asks questions, validates the blueprint, previews a generation plan, writes run files, and then asks whether to start construction with Codex.
+The agent asks for technical setup, product scope, required features, design direction, auth, data access, testing, and verification preferences. It validates the blueprint, previews a generation plan, writes run files, then asks whether to start construction with Codex.
 
-Requirements:
+To use an existing product blueprint, pass it with `--product`. This skips the product-brief questions and uses the YAML as the MVP structure:
 
-- Node.js 20+
-- Codex CLI installed and authenticated if you want Poiesis.ia to construct the app files
+```bash
+npm start -- --product blueprints/examples/product.travel-agency.yml
+```
+
+You can also load bundled product examples by name:
+
+```bash
+npm start -- --example travel-agency
+```
+
+The example name maps to a file in `blueprints/examples/` using this pattern:
+
+```txt
+--example <name> -> blueprints/examples/product.<name>.yml
+```
+
+So `--example travel-agency` loads `blueprints/examples/product.travel-agency.yml`.
 
 To stop after blueprint and plan generation:
 
 ```bash
 npm start -- --plan-only
+```
+
+Flags can be combined. For example, this loads the bundled product sample, writes the plan and prompt, and skips Codex construction:
+
+```bash
+npm start -- --example travel-agency --plan-only
 ```
 
 Each run writes:
@@ -65,11 +106,50 @@ Each run writes:
 If construction is enabled, Poiesis.ia asks for an output directory such as `generated/signal-board` and runs `codex exec` with the generated construction prompt.
 After construction, it also writes `construction-report.md` with status, duration, implemented blueprint, prompt-token estimate, generated file count, and next commands.
 
-Run the smoke check:
+## Generated App Workflow
+
+After construction finishes, open the run report:
 
 ```bash
-npm run check
+cat .poiesis/runs/<timestamp>/construction-report.md
 ```
+
+Then install and run the generated app from its output directory. The exact commands depend on the selected package manager:
+
+```bash
+cd generated/<app-slug>
+yarn install
+yarn dev
+```
+
+Common follow-up checks inside the generated app:
+
+```bash
+yarn test
+yarn typecheck
+yarn storybook
+```
+
+Use the scripts printed in the generated app README when they differ from the examples above.
+
+## Bundled Example
+
+The bundled product sample is [blueprints/examples/product.travel-agency.yml](./blueprints/examples/product.travel-agency.yml). It describes a full TravelBuddy application with two product areas:
+
+- Traveler site: public destination-led site, mocked auth, onboarding profile, travel preference questionnaire, destination explorer, and personalized suggestions.
+- Admin panel: operational dashboard, tag management, destination management, traveler insights, and suggestion review.
+
+Use this file as a reference for writing rich `product.yml` briefs. It is a sample, not a core rule source: core docs stay product-agnostic, while the sample demonstrates how to write enough detail for a specific app. The required top-level fields keep generation deterministic, while optional sections such as `featureAreas`, `dataModel`, `fixtures`, `componentPlan`, and `acceptanceCriteria` give Codex enough detail to build a specific product instead of a generic shell.
+
+Read [docs/travel-agency-example.md](./docs/travel-agency-example.md) for the guided walkthrough. It explains how to adapt the sample, which scaffold choices pair best with it, and how each rich section influences generation.
+
+Generate from the bundled example:
+
+```bash
+npm start -- --example travel-agency
+```
+
+For a first pass, accept App Router, `yarn`, local component library, Vitest, Storybook, fixture-backed data access, mocked auth, and use `--plan-only` if you want to inspect the generated prompt before construction. Loading a product blueprint with `--product` or `--example` automatically uses MVP mode.
 
 ## Blueprint Example
 
@@ -308,6 +388,7 @@ Conditional files are generated only when the selected blueprint needs them.
 ## Rule Documents
 
 - `docs/blueprint-field-guide.md`: explains every user-facing blueprint field
+- `docs/travel-agency-example.md`: guided walkthrough for the bundled TravelBuddy product sample
 - `docs/validation-rules.md`: supported values, compatibility checks, and failure behavior
 - `docs/architecture.md`: pipeline, determinism, design-system spine, and data-access spine
 - `docs/design-system-rules.md`: theme, tokens, Tailwind mapping, dark mode, and styling discipline

@@ -77,6 +77,8 @@ Keep responsibilities clear:
 - Data loading and mutation details belong behind the service-layer adapter.
 - Auth decisions stay in the auth feature boundary.
 
+When a rich brief includes `componentPlan`, treat it as guidance for useful app-specific atoms, molecules, and organisms. Suggested components should guide composition without replacing shadcn primitives or recipe ownership.
+
 ## State Rules
 
 - Prefer controlled component APIs when the parent needs ownership.

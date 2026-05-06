@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { join } from "node:path";
@@ -16,12 +16,18 @@ import {
 import { defaultOutputDir, runCodexGeneration, writeCodexPrompt, writeConstructionReport } from "../core/codex-generator.js";
 import { createGenerationPlan } from "../core/plan.js";
 import { validateProduct, validateScaffold } from "../core/validation.js";
-import { toYaml } from "../core/yaml.js";
+import { fromYaml, toYaml } from "../core/yaml.js";
 
-const args = new Set(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const args = new Set(argv);
 
 if (args.has("--self-test")) {
   await runSelfTest();
+  process.exit(0);
+}
+
+if (args.has("--help") || args.has("-h")) {
+  printHelp();
   process.exit(0);
 }
 
@@ -41,9 +47,13 @@ async function runInteractiveAgent() {
 
   try {
     sayHeader();
+    const productInput = await loadProductInput();
+    if (productInput) {
+      console.log(`Using product brief from ${productInput.path}`);
+    }
 
     const scaffold = {};
-    scaffold.mode = await choose(rl, {
+    scaffold.mode = productInput ? "mvp" : await choose(rl, {
       label: "What do you want to create?",
       description: "scaffold creates the project spine; mvp creates a first-run product prototype.",
       options: choices.modes,
@@ -105,7 +115,7 @@ async function runInteractiveAgent() {
     scaffold.verification = await collectVerification(rl, scaffold.testing.storybook);
     scaffold.schemas = { library: "zod" };
 
-    const product = scaffold.mode === "mvp" ? await collectProduct(rl) : {};
+    const product = scaffold.mode === "mvp" ? productInput?.product ?? await collectProduct(rl) : {};
     const validation = validateAll(scaffold, product);
 
     if (validation.errors.length > 0) {
@@ -203,6 +213,50 @@ async function runInteractiveAgent() {
       rl.close();
     }
   }
+}
+
+async function loadProductInput() {
+  const productPath = optionValue("--product");
+  const example = optionValue("--example");
+
+  if (productPath && example) {
+    throw new Error("Use either --product or --example, not both.");
+  }
+
+  const path = productPath ?? exampleProductPath(example);
+  if (!path) return null;
+
+  try {
+    const source = await readFile(path, "utf8");
+    return { path, product: fromYaml(source) };
+  } catch (error) {
+    throw new Error(`Could not read product blueprint at ${path}: ${error.message}`);
+  }
+}
+
+function optionValue(name) {
+  for (let index = 0; index < argv.length; index += 1) {
+    const value = argv[index];
+    if (value === name) {
+      const next = argv[index + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error(`${name} requires a value.`);
+      }
+      return next;
+    }
+    if (value.startsWith(`${name}=`)) {
+      return value.slice(name.length + 1);
+    }
+  }
+  return undefined;
+}
+
+function exampleProductPath(example) {
+  if (!example) return undefined;
+  if (example.includes("/") || example.endsWith(".yml") || example.endsWith(".yaml")) {
+    return example;
+  }
+  return join("blueprints", "examples", `product.${example}.yml`);
 }
 
 async function collectDataAccess(rl, mode) {
@@ -486,6 +540,26 @@ function sayHeader() {
   console.log("Answer with a number, an exact option, or press Enter for the default.");
 }
 
+function printHelp() {
+  console.log(`
+Poiesis.ia
+
+Usage:
+  npm start
+  npm start -- --plan-only
+  npm start -- --product blueprints/examples/product.travel-agency.yml
+  npm start -- --example travel-agency
+
+Options:
+  --product <path>   Load an MVP product blueprint from a YAML file.
+  --example <name>   Load blueprints/examples/product.<name>.yml.
+                     Example: --example travel-agency loads product.travel-agency.yml.
+  --plan-only        Write run files and construction prompt without running Codex.
+  --self-test        Run the CLI smoke check.
+  --help             Show this help.
+`);
+}
+
 async function runSelfTest() {
   const scaffold = {
     mode: "mvp",
@@ -534,6 +608,11 @@ async function runSelfTest() {
   const plan = createGenerationPlan({ scaffold, product, warnings: validation.warnings });
   if (!plan.includes("Poiesis.ia Generation Plan")) {
     throw new Error("Self-test failed to create a generation plan.");
+  }
+  const travelBlueprint = fromYaml(await readFile(join("blueprints", "examples", "product.travel-agency.yml"), "utf8"));
+  const travelValidation = validateProduct(travelBlueprint, "mvp");
+  if (travelValidation.errors.length > 0) {
+    throw new Error(travelValidation.errors.join("\n"));
   }
   console.log("Self-test passed.");
 }
