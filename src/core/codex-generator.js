@@ -1,5 +1,5 @@
-import { access, mkdir, readdir, writeFile } from "node:fs/promises";
-import { constants as fsConstants } from "node:fs";
+import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { constants as fsConstants, createWriteStream } from "node:fs";
 import { spawn } from "node:child_process";
 import { join, relative } from "node:path";
 import { inferArchetype, selectRecipes } from "./plan.js";
@@ -25,27 +25,66 @@ export async function writeCodexPrompt({ scaffold, product, plan, runDir, output
   return { prompt, promptPath };
 }
 
-export async function runCodexGeneration({ prompt, cwd = process.cwd() }) {
+export async function runCodexGeneration({ prompt, cwd = process.cwd(), logPath, streamOutput = false }) {
   await ensureCodexAvailable();
 
   return new Promise((resolve, reject) => {
+    const logStream = logPath ? createWriteStream(logPath, { flags: "a" }) : null;
+    let settled = false;
     const child = spawn("codex", ["exec", "-"], {
       cwd,
-      stdio: ["pipe", "inherit", "inherit"],
+      stdio: ["pipe", "pipe", "pipe"],
       env: process.env
     });
 
-    child.on("error", reject);
+    if (logStream) {
+      logStream.write(`# Poiesis.ia Codex construction log\n`);
+      logStream.write(`# Started at ${new Date().toISOString()}\n\n`);
+    }
+
+    child.stdout?.on("data", (chunk) => {
+      logStream?.write(chunk);
+      if (streamOutput) process.stdout.write(chunk);
+    });
+    child.stderr?.on("data", (chunk) => {
+      logStream?.write(chunk);
+      if (streamOutput) process.stderr.write(chunk);
+    });
+
+    child.on("error", (error) => {
+      finishOnce(() => {
+        finishLog(logStream, `\n# Failed to start Codex: ${error.message}\n`, () => reject(error));
+      });
+    });
     child.on("close", (code) => {
-      if (code === 0) {
-        resolve();
-        return;
-      }
-      reject(new Error(`Codex generation exited with code ${code}.`));
+      finishOnce(() => {
+        finishLog(logStream, `\n# Finished at ${new Date().toISOString()} with exit code ${code}.\n`, () => {
+          if (code === 0) {
+            resolve();
+            return;
+          }
+          reject(new Error(`Codex generation exited with code ${code}.`));
+        });
+      });
     });
     child.stdin.write(prompt);
     child.stdin.end();
+
+    function finishOnce(callback) {
+      if (settled) return;
+      settled = true;
+      callback();
+    }
   });
+}
+
+function finishLog(logStream, finalLine, callback) {
+  if (!logStream) {
+    callback();
+    return;
+  }
+  logStream.write(finalLine);
+  logStream.end(callback);
 }
 
 async function ensureCodexAvailable() {
@@ -235,10 +274,12 @@ export async function writeConstructionReport({
   prompt,
   durationMs,
   status,
+  logPath,
   error
 }) {
   const output = await summarizeGeneratedOutput(outputDir);
   const promptTokens = estimateTokenCount(prompt);
+  const actualTokens = await readCodexTokenUsage(logPath);
   const duration = formatDuration(durationMs);
   const recipes = selectRecipes(scaffold);
   const reportPath = join(runDir, "construction-report.md");
@@ -257,8 +298,9 @@ export async function writeConstructionReport({
     `- Mode: ${scaffold.mode}`,
     `- Output directory: \`${outputDir}\``,
     `- Duration: ${duration}`,
-    `- Prompt size: ~${promptTokens.toLocaleString("en-US")} tokens (${prompt.length.toLocaleString("en-US")} chars)`,
-    "- Actual model token usage: unavailable from the current `codex exec` stream",
+    `- Initial prompt estimate: ~${promptTokens.toLocaleString("en-US")} tokens (${prompt.length.toLocaleString("en-US")} chars)`,
+    `- Actual Codex token usage: ${actualTokens === null ? "not reported" : actualTokens.toLocaleString("en-US")}`,
+    `- Raw Codex log: ${logPath ? `\`${logPath}\`` : "not captured"}`,
     `- Generated files detected: ${output.exists ? output.fileCount : "output directory not found"}`,
     `- Generated directories detected: ${output.exists ? output.directoryCount : "output directory not found"}`
   ];
@@ -313,8 +355,37 @@ export async function writeConstructionReport({
     status,
     duration,
     promptTokens,
+    actualTokens,
     output
   };
+}
+
+async function readCodexTokenUsage(logPath) {
+  if (!logPath) return null;
+  try {
+    const source = await readFile(logPath, "utf8");
+    return parseCodexTokenUsage(source);
+  } catch {
+    return null;
+  }
+}
+
+export function parseCodexTokenUsage(source) {
+  const clean = String(source).replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, "");
+  const matches = [...clean.matchAll(/tokens used\s*([\d,]+)/gi)];
+  if (matches.length > 0) {
+    const value = matches.at(-1)?.[1]?.replace(/,/g, "");
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  const jsonMatches = [...clean.matchAll(/"total_tokens"\s*:\s*(\d+)/gi)];
+  if (jsonMatches.length > 0) {
+    const parsed = Number(jsonMatches.at(-1)?.[1]);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
 }
 
 async function summarizeGeneratedOutput(outputDir) {

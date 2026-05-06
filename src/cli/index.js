@@ -152,6 +152,7 @@ async function runInteractiveAgent() {
 
     const { prompt, promptPath } = await writeCodexPrompt({ scaffold, product, plan, runDir, outputDir });
     console.log(`Wrote Codex construction prompt to ${promptPath}`);
+    const constructionLogPath = join(runDir, "codex-construction.log");
 
     if (args.has("--plan-only")) {
       console.log("Plan-only mode enabled. Skipping Codex construction.");
@@ -173,10 +174,19 @@ async function runInteractiveAgent() {
     rl.close();
     readlineClosed = true;
 
-    console.log("\nStarting Codex construction...\n");
+    const verboseCodex = args.has("--verbose-codex");
+    const progress = verboseCodex ? null : startConstructionProgress({ logPath: constructionLogPath });
+    if (verboseCodex) {
+      console.log("\nStarting Codex construction in verbose mode...\n");
+    }
     const startedAt = Date.now();
     try {
-      await runCodexGeneration({ prompt });
+      await runCodexGeneration({
+        prompt,
+        logPath: constructionLogPath,
+        streamOutput: verboseCodex
+      });
+      progress?.succeed("Codex construction finished.");
       const report = await writeConstructionReport({
         scaffold,
         product,
@@ -184,14 +194,18 @@ async function runInteractiveAgent() {
         outputDir,
         prompt,
         durationMs: Date.now() - startedAt,
-        status: "completed"
+        status: "completed",
+        logPath: constructionLogPath
       });
       console.log(`\nConstruction complete. Generated app target: ${outputDir}`);
       console.log(`Construction report: ${report.reportPath}`);
+      console.log(`Codex construction log: ${constructionLogPath}`);
       console.log(`Duration: ${report.duration}`);
-      console.log(`Prompt tokens: ~${report.promptTokens.toLocaleString("en-US")}`);
+      console.log(`Initial prompt estimate: ~${report.promptTokens.toLocaleString("en-US")} tokens`);
+      console.log(`Actual Codex tokens: ${report.actualTokens === null ? "not reported" : report.actualTokens.toLocaleString("en-US")}`);
       console.log(`Generated files detected: ${report.output.exists ? report.output.fileCount : "output directory not found"}`);
     } catch (error) {
+      progress?.fail("Codex construction failed.");
       const report = await writeConstructionReport({
         scaffold,
         product,
@@ -200,11 +214,13 @@ async function runInteractiveAgent() {
         prompt,
         durationMs: Date.now() - startedAt,
         status: "failed",
+        logPath: constructionLogPath,
         error
       });
       console.log("\nCodex construction did not complete.");
       console.log(error.message);
       console.log(`The construction prompt is still available at ${promptPath}.`);
+      console.log(`Codex construction log: ${constructionLogPath}`);
       console.log(`Construction report: ${report.reportPath}`);
       process.exitCode = 1;
     }
@@ -213,6 +229,63 @@ async function runInteractiveAgent() {
       rl.close();
     }
   }
+}
+
+function startConstructionProgress({ logPath }) {
+  const phases = [
+    "Preparing construction context",
+    "Running Codex generation",
+    "Writing application files",
+    "Waiting for final report"
+  ];
+  const frames = ["-", "\\", "|", "/"];
+  const startedAt = Date.now();
+  let tick = 0;
+
+  console.log("\nConstruction progress");
+  console.log(`Raw Codex output is being saved to ${logPath}`);
+
+  const render = () => {
+    const phaseIndex = Math.min(Math.floor(tick / 10), phases.length - 1);
+    const line = `${frames[tick % frames.length]} [${phaseIndex + 1}/${phases.length}] ${phases[phaseIndex]} (${formatElapsed(Date.now() - startedAt)})`;
+    if (process.stdout.isTTY) {
+      process.stdout.write(`\r${line}`);
+    } else if (tick % 10 === 0) {
+      console.log(line);
+    }
+    tick += 1;
+  };
+
+  const interval = setInterval(render, 1000);
+  render();
+
+  return {
+    succeed(message) {
+      clearInterval(interval);
+      clearProgressLine();
+      console.log(`[done] ${message}`);
+    },
+    fail(message) {
+      clearInterval(interval);
+      clearProgressLine();
+      console.log(`[failed] ${message}`);
+    }
+  };
+}
+
+function clearProgressLine() {
+  if (process.stdout.isTTY) {
+    process.stdout.write("\r");
+    process.stdout.clearLine?.(0);
+  }
+}
+
+function formatElapsed(durationMs) {
+  const totalSeconds = Math.max(0, Math.floor(durationMs / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes === 0) return `${seconds}s`;
+  return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
 }
 
 async function loadProductInput() {
@@ -555,6 +628,7 @@ Options:
   --example <name>   Load blueprints/examples/product.<name>.yml.
                      Example: --example travel-agency loads product.travel-agency.yml.
   --plan-only        Write run files and construction prompt without running Codex.
+  --verbose-codex    Stream raw Codex construction output to the terminal.
   --self-test        Run the CLI smoke check.
   --help             Show this help.
 `);

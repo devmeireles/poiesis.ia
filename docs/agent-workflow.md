@@ -60,4 +60,4 @@ Verification is optional and may include typecheck, tests, and Storybook build.
 
 ## Report
 
-The final output must be written in the product-architect voice and include duration, generated features, required-feature coverage, token usage or prompt-token estimate, commands, warnings, and next steps.
+The final output must be written in the product-architect voice and include duration, generated features, required-feature coverage, actual token usage when reported, initial prompt estimate, commands, warnings, and next steps.

@@ -4,6 +4,8 @@ Poiesis.ia is an interactive product-architect agent for scaffolding determinist
 
 It asks questions, validates answers, writes `scaffold.yml` and `product.yml`, produces a generation plan, and can hand the validated plan to Codex to construct the app files.
 
+![Poiesis.ia presentation](./docs/images/presentation.gif)
+
 ## What It Builds
 
 Poiesis.ia supports two creation modes:
@@ -104,7 +106,13 @@ Each run writes:
 ```
 
 If construction is enabled, Poiesis.ia asks for an output directory such as `generated/signal-board` and runs `codex exec` with the generated construction prompt.
-After construction, it also writes `construction-report.md` with status, duration, implemented blueprint, prompt-token estimate, generated file count, and next commands.
+During construction, the terminal shows a concise progress view instead of streaming the full Codex session. Raw Codex output is saved to `codex-construction.log` inside the run directory. After construction, Poiesis.ia also writes `construction-report.md` with status, duration, implemented blueprint, initial prompt estimate, actual Codex token usage when reported, generated file count, log path, and next commands.
+
+To see the raw Codex stream in the terminal while still saving the log:
+
+```bash
+npm start -- --verbose-codex
+```
 
 ## Generated App Workflow
 
@@ -112,6 +120,12 @@ After construction finishes, open the run report:
 
 ```bash
 cat .poiesis/runs/<timestamp>/construction-report.md
+```
+
+If construction fails or you need the full agent transcript, inspect:
+
+```bash
+cat .poiesis/runs/<timestamp>/codex-construction.log
 ```
 
 Then install and run the generated app from its output directory. The exact commands depend on the selected package manager:
@@ -131,6 +145,10 @@ yarn storybook
 ```
 
 Use the scripts printed in the generated app README when they differ from the examples above.
+
+## Generated MVP Reference
+
+See [poiesis-nextjs-mvp](https://github.com/devmeireles/poiesis-nextjs-mvp) for a generated Next.js MVP produced with Poiesis.ia. Use it as an output reference when evaluating app structure, generated feature coverage, and first-run product polish.
 
 ## Bundled Example
 
