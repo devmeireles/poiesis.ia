@@ -21,6 +21,7 @@ export function inferArchetype(product) {
   const summary = product.product?.summary?.toLowerCase() ?? "";
   const text = `${domain} ${summary} ${(product.goals ?? []).join(" ")}`.toLowerCase();
 
+  if (text.includes("travel") || text.includes("trip") || text.includes("destination")) return "travel";
   if (text.includes("dashboard") || text.includes("metric") || text.includes("analytics")) return "dashboard";
   if (text.includes("crm") || text.includes("customer") || text.includes("lead")) return "crm";
   if (text.includes("marketplace")) return "marketplace";
@@ -50,7 +51,10 @@ export function createGenerationPlan({ scaffold, product, warnings }) {
   if (scaffold.mode === "mvp") {
     lines.push(`- Product: \`${product.product.name}\``);
     lines.push(`- Inferred archetype: \`${archetype}\``);
-    lines.push(`- Tone: \`${product.tone.preset}\``);
+    lines.push(`- Tone: \`${product.tone?.preset ?? "professional"}\``);
+    if (product.design?.direction) {
+      lines.push(`- Design direction: ${product.design.direction}`);
+    }
   }
 
   lines.push("");
@@ -72,6 +76,41 @@ export function createGenerationPlan({ scaffold, product, warnings }) {
   if (scaffold.auth.enabled) lines.push("- Auth feature flow");
   if (scaffold.testing.storybook) lines.push("- Central Storybook stories for atoms, molecules, and organisms");
   lines.push("- README and customization notes");
+
+  if (scaffold.mode === "mvp") {
+    lines.push("");
+    lines.push("## Product Acceptance Contract");
+    lines.push("");
+    lines.push("The generated app must satisfy every item below. These are acceptance criteria, not inspiration.");
+    lines.push("");
+    lines.push("### Required Features");
+    lines.push("");
+    for (const feature of product.requiredFeatures ?? []) {
+      lines.push(`- ${feature}`);
+    }
+    if (Array.isArray(product.screens) && product.screens.length > 0) {
+      lines.push("");
+      lines.push("### Explicit Screens");
+      lines.push("");
+      for (const screen of product.screens) {
+        lines.push(`- ${screen}`);
+      }
+    }
+    lines.push("");
+    lines.push("### Core Flows");
+    lines.push("");
+    for (const flow of product.coreFlows ?? []) {
+      lines.push(`- ${flow}`);
+    }
+  }
+
+  lines.push("");
+  lines.push("## Quality Gates");
+  lines.push("");
+  lines.push("- Avoid generic SaaS shells; reflect the product domain, audience, tone, and declared design direction.");
+  lines.push("- Map each required feature to generated routes, components, data contracts, fixtures, and tests when applicable.");
+  lines.push("- Keep responsibilities separated: UI composition, feature workflows, data access, auth, schemas, and provider wiring stay in their owning folders.");
+  lines.push("- Report any unsupported or skipped required feature explicitly instead of silently omitting it.");
 
   if (warnings.length > 0) {
     lines.push("");

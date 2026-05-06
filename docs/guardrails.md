@@ -13,8 +13,10 @@
 - Do not generate untyped components, loose `any` props, or avoidable nullable types.
 - Do not invent unsupported providers, package managers, routers, or test frameworks.
 - Do not skip validation.
+- Do not silently omit declared required features.
 - Do not bypass recipes when creating files owned by a recipe.
 - Do not generate direct component-level color palettes or one-off styling systems.
+- Do not generate generic app shells when an MVP product brief is present.
 - Do not add Storybook stories for pages.
 
 ## Supported Modes
@@ -33,6 +35,7 @@ Allowed examples:
 - README prose
 - Storybook examples for generated atoms, molecules, and organisms
 - screen copy and empty-state content for MVP flows
+- product-specific feature workflows declared in `requiredFeatures`
 - fixture data that satisfies the data-access adapter contract
 
 Blocked examples:
@@ -43,6 +46,16 @@ Blocked examples:
 - adding unsupported dependencies
 - changing core build, lint, TypeScript, or Tailwind config without recipe permission
 - hardcoding live backend endpoints into feature components
+- mixing admin and end-user workflows into the same feature boundary without an explicit shared workflow
+- replacing required product workflows with placeholder cards or generic CRUD screens
+
+## Feature Coverage Guardrails
+
+- Every `requiredFeatures` item must map to generated implementation or an explicit reported blocker.
+- Core flows should be represented by navigable screens or interactive UI, not only README prose.
+- Explicit screens in `product.yml` must be generated unless validation rejects them before construction.
+- Entity names should drive schema, fixture, data operation, and UI naming.
+- If the brief requests separate responsibilities such as traveler and admin experiences, route and feature boundaries should make that separation clear.
 
 ## Component Guardrails
 

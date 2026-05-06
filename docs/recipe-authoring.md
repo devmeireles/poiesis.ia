@@ -14,9 +14,11 @@ Recipes are organized by feature and define deterministic generation behavior.
 - Declare component, token, test, and Storybook obligations when the recipe generates UI.
 - Declare whether the recipe may touch core architecture files.
 
-## Generic By Default
+## Reusable By Default
 
-Recipes should be flexible enough to support common provider choices without duplicating every possible combination. Provider-specific behavior should usually be modeled as a variant inside a generic feature recipe. A separate recipe is justified only when the provider owns a substantially different file boundary.
+Recipes should be flexible enough to support common provider choices without duplicating every possible combination. Provider-specific behavior should usually be modeled as a variant inside a reusable feature recipe. A separate recipe is justified only when the provider owns a substantially different file boundary.
+
+Reusable recipes must still produce product-specific applications. The recipe owns the boundary and implementation pattern; `product.yml` owns domain vocabulary, workflows, fixtures, screen emphasis, and feature acceptance criteria.
 
 ## Ownership
 

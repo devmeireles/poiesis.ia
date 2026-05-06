@@ -13,6 +13,7 @@ Planning rules:
 - Select data-flow variants inside `data-access`; do not create extra recipes for every backend or state-manager combination.
 - Use TanStack Query as the default query provider for `client-query` and `hybrid`, with SWR as the supported lighter alternative.
 - Select recipes by feature, not by arbitrary file paths.
+- Include the required-feature acceptance contract in the plan so the generator can verify coverage.
 - Detect ownership conflicts before generation.
 - Preserve router-specific behavior for App Router and Pages Router.
 

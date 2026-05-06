@@ -18,7 +18,7 @@ Validation happens after normalization and before recipe planning.
 ## Conditional Fields
 
 - `product.yml` is required for `mvp` mode.
-- MVP product briefs require `product`, `audience`, `goals`, `coreFlows`, and `entities`.
+- MVP product briefs require `product`, `audience`, `goals`, `requiredFeatures`, `coreFlows`, and `entities`.
 - `storybook` options are required only when Storybook is enabled.
 - Auth provider options are required only when auth is enabled.
 - Data access is required when generated screens need data operations.
@@ -95,6 +95,10 @@ Validation happens after normalization and before recipe planning.
 - `tone.preset` must use one of the supported values.
 - `tone.custom` is optional and may refine generated copy.
 - `tone.custom` must not override architecture, providers, data access, visual-system rules, or MVP scope.
+- `requiredFeatures` must include at least one explicit feature and each item must be non-empty.
+- `requiredFeatures` must not use vague catch-all items such as `etc`, `dashboard`, `app`, or `make it modern`.
+- `screens` is optional, but when provided each item must be non-empty.
+- `design.direction` is optional but recommended to prevent generic output; it guides token and layout decisions without overriding architecture.
 
 ## Failure Behavior
 

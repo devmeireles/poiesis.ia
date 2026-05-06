@@ -13,7 +13,7 @@ import {
   deliveryDescriptions,
   toneDescriptions
 } from "../core/constants.js";
-import { defaultOutputDir, runCodexGeneration, writeCodexPrompt } from "../core/codex-generator.js";
+import { defaultOutputDir, runCodexGeneration, writeCodexPrompt, writeConstructionReport } from "../core/codex-generator.js";
 import { createGenerationPlan } from "../core/plan.js";
 import { validateProduct, validateScaffold } from "../core/validation.js";
 import { toYaml } from "../core/yaml.js";
@@ -164,13 +164,38 @@ async function runInteractiveAgent() {
     readlineClosed = true;
 
     console.log("\nStarting Codex construction...\n");
+    const startedAt = Date.now();
     try {
       await runCodexGeneration({ prompt });
+      const report = await writeConstructionReport({
+        scaffold,
+        product,
+        runDir,
+        outputDir,
+        prompt,
+        durationMs: Date.now() - startedAt,
+        status: "completed"
+      });
       console.log(`\nConstruction complete. Generated app target: ${outputDir}`);
+      console.log(`Construction report: ${report.reportPath}`);
+      console.log(`Duration: ${report.duration}`);
+      console.log(`Prompt tokens: ~${report.promptTokens.toLocaleString("en-US")}`);
+      console.log(`Generated files detected: ${report.output.exists ? report.output.fileCount : "output directory not found"}`);
     } catch (error) {
+      const report = await writeConstructionReport({
+        scaffold,
+        product,
+        runDir,
+        outputDir,
+        prompt,
+        durationMs: Date.now() - startedAt,
+        status: "failed",
+        error
+      });
       console.log("\nCodex construction did not complete.");
       console.log(error.message);
       console.log(`The construction prompt is still available at ${promptPath}.`);
+      console.log(`Construction report: ${report.reportPath}`);
       process.exitCode = 1;
     }
   } finally {
@@ -315,6 +340,10 @@ async function collectProduct(rl) {
       label: "Product goals",
       defaultValue: ["Monitor important metrics", "Compare trends", "Inspect recent events"]
     }),
+    requiredFeatures: await list(rl, {
+      label: "Required product features",
+      defaultValue: ["Dashboard overview", "Filter and compare records", "Detail view for a selected record"]
+    }),
     coreFlows: await list(rl, {
       label: "Core user flows",
       defaultValue: ["Open dashboard", "Filter metrics", "Inspect a metric detail"]
@@ -322,7 +351,18 @@ async function collectProduct(rl) {
     entities: await list(rl, {
       label: "Domain entities",
       defaultValue: ["metric", "event", "report"]
-    })
+    }),
+    screens: await optionalList(rl, {
+      label: "Explicit screens to generate",
+      description: "Optional. Leave blank to infer screens from features, flows, and entities."
+    }),
+    design: {
+      direction: await text(rl, {
+        label: "Product design direction",
+        description: "Describe the domain-specific visual feel. Keep it concise; tokens and components will carry the design.",
+        defaultValue: "Polished, domain-specific application UI with a distinctive but restrained visual identity."
+      })
+    }
   };
 
   const preset = await choose(rl, {
@@ -399,6 +439,19 @@ async function list(rl, { label, defaultValue }) {
     .filter(Boolean);
 }
 
+async function optionalList(rl, { label, description, defaultValue = [] }) {
+  console.log(`\n${label}`);
+  if (description) console.log(description);
+  const suffix = defaultValue.length > 0 ? ` (${defaultValue.join(", ")})` : "";
+  const answer = (await rl.question(`${suffix} > `)).trim();
+  const value = answer || defaultValue.join(", ");
+  const items = value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : undefined;
+}
+
 function validateAll(scaffold, product) {
   const scaffoldResult = validateScaffold(scaffold);
   const productResult = validateProduct(product, scaffold.mode);
@@ -467,8 +520,11 @@ async function runSelfTest() {
     product: { name: "Signal Board", summary: "Analytics dashboard for monitoring product health.", domain: "dashboard" },
     audience: { primary: "product teams", roles: ["product manager", "analyst"] },
     goals: ["Monitor important metrics"],
+    requiredFeatures: ["Dashboard overview", "Metric filter controls", "Metric detail drilldown"],
     coreFlows: ["Open dashboard"],
     entities: ["metric", "event"],
+    screens: ["Dashboard", "Metric detail"],
+    design: { direction: "Analytical dashboard UI with dense comparison surfaces and clear status hierarchy." },
     tone: { preset: "analytical" }
   };
   const validation = validateAll(scaffold, product);

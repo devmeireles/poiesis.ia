@@ -79,7 +79,7 @@ Mock data is not a separate architecture. It is one adapter implementation.
 
 Fixtures should be:
 
-- generated from `product.yml` entities and flows
+- generated from `product.yml` entities, required features, and flows
 - deterministic
 - local
 - valid against Zod schemas

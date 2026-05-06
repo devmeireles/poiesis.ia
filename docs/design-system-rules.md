@@ -90,3 +90,16 @@ Typography and spacing may compress at smaller breakpoints through CSS variables
 ## MVP Mode
 
 `mvp` mode should infer enough product flavor to set placeholder copy and layout hierarchy, but it should still use the same token system. Product-specific polish may change token values, not component architecture.
+
+## Product-Specific Design
+
+Generated MVPs should use `product.domain`, `audience`, `tone`, and `design.direction` to create a coherent first-run interface. This should show up in navigation labels, information hierarchy, fixture content, empty states, and component composition.
+
+Avoid generic output patterns:
+
+- the same dashboard layout for every product
+- decorative hero sections when the app needs an operational workspace
+- domain-mismatched nouns, metrics, filters, or admin actions
+- visual identity that is only a color swap over the default theme
+
+Distinctive design still goes through tokens, semantic variants, and reusable components. Do not bypass the design-system spine for product flavor.

@@ -19,5 +19,7 @@ Respect these boundaries:
 - use Zod for schemas
 - keep generation deterministic
 - only use AI inside recipe-owned paths
+- treat declared product features as acceptance criteria, not loose inspiration
+- generate domain-specific product experiences rather than generic app shells
 - reject unsupported input with clear repair suggestions
 - explain blueprint fields using the field guide before asking users to choose them

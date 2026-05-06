@@ -10,6 +10,42 @@ function requireChoice(errors, label, value, allowed) {
   }
 }
 
+function requireNonEmptyList(errors, label, value) {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push(`${label} must include at least one item.`);
+    return;
+  }
+  const blankIndex = value.findIndex((item) => !hasValue(item));
+  if (blankIndex >= 0) {
+    errors.push(`${label}[${blankIndex}] must not be empty.`);
+  }
+}
+
+function validateOptionalList(errors, label, value) {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) {
+    errors.push(`${label} must be a list when provided.`);
+    return;
+  }
+  const blankIndex = value.findIndex((item) => !hasValue(item));
+  if (blankIndex >= 0) {
+    errors.push(`${label}[${blankIndex}] must not be empty.`);
+  }
+}
+
+function isVagueFeature(value) {
+  const normalized = String(value).trim().toLowerCase();
+  return [
+    "app",
+    "application",
+    "dashboard",
+    "etc",
+    "make it modern",
+    "modern ui",
+    "nice ui"
+  ].includes(normalized) || normalized.includes("etc");
+}
+
 export function validateScaffold(scaffold) {
   const errors = [];
   const warnings = [];
@@ -90,14 +126,24 @@ export function validateProduct(product, mode) {
   if (!hasValue(product.product?.name)) errors.push("product.name is required for MVP mode.");
   if (!hasValue(product.product?.summary)) errors.push("product.summary is required for MVP mode.");
   if (!hasValue(product.audience?.primary)) errors.push("audience.primary is required for MVP mode.");
-  if (!Array.isArray(product.goals) || product.goals.length === 0) {
-    errors.push("goals must include at least one product goal.");
+  requireNonEmptyList(errors, "goals", product.goals);
+  requireNonEmptyList(errors, "requiredFeatures", product.requiredFeatures);
+  requireNonEmptyList(errors, "coreFlows", product.coreFlows);
+  requireNonEmptyList(errors, "entities", product.entities);
+  validateOptionalList(errors, "screens", product.screens);
+
+  const vagueFeatureIndex = Array.isArray(product.requiredFeatures)
+    ? product.requiredFeatures.findIndex(isVagueFeature)
+    : -1;
+  if (vagueFeatureIndex >= 0) {
+    errors.push(`requiredFeatures[${vagueFeatureIndex}] is too vague. Replace it with a concrete capability the app can implement.`);
   }
-  if (!Array.isArray(product.coreFlows) || product.coreFlows.length === 0) {
-    errors.push("coreFlows must include at least one user flow.");
+
+  if (!hasValue(product.design?.direction)) {
+    warnings.push("design.direction is missing; generation may lean on the default product tone for visual decisions.");
   }
-  if (!Array.isArray(product.entities) || product.entities.length === 0) {
-    errors.push("entities must include at least one domain object.");
+  if (Array.isArray(product.entities) && product.entities.length === 1) {
+    warnings.push("Only one entity was provided; add supporting domain entities when the MVP needs richer data, admin, or workflow screens.");
   }
   if (product.tone?.preset) {
     requireChoice(errors, "tone.preset", product.tone.preset, choices.tonePresets);
@@ -105,4 +151,3 @@ export function validateProduct(product, mode) {
 
   return { errors, warnings };
 }
-

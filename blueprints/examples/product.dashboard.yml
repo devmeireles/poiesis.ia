@@ -14,6 +14,11 @@ goals:
   - Compare trends.
   - Inspect recent events.
 
+requiredFeatures:
+  - Health overview with key metric cards.
+  - Trend comparison filters.
+  - Recent event inspection.
+
 coreFlows:
   - Open dashboard.
   - Filter metrics.
@@ -23,6 +28,14 @@ entities:
   - metric
   - event
   - report
+
+screens:
+  - Dashboard
+  - Metric detail
+  - Reports
+
+design:
+  direction: analytical command center with dense comparison surfaces, crisp charts, and clear status contrast
 
 tone:
   preset: analytical

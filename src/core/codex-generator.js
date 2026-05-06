@@ -1,4 +1,4 @@
-import { access, mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, writeFile } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
 import { spawn } from "node:child_process";
 import { join, relative } from "node:path";
@@ -68,13 +68,16 @@ function createCodexPrompt({ scaffold, product, plan, runDir, outputDir }) {
     ? [
         `Product name: ${product.product.name}`,
         `Product summary: ${product.product.summary}`,
-        `Product domain: ${product.product.domain}`,
+        `Product domain: ${product.product.domain ?? "unspecified"}`,
         `Audience: ${product.audience.primary}`,
-        `Roles: ${product.audience.roles.join(", ")}`,
+        `Roles: ${(product.audience.roles ?? []).join(", ") || "unspecified"}`,
         `Goals: ${product.goals.join("; ")}`,
+        `Required features: ${(product.requiredFeatures ?? []).join("; ")}`,
         `Core flows: ${product.coreFlows.join("; ")}`,
         `Entities: ${product.entities.join(", ")}`,
-        `Tone: ${product.tone.preset}${product.tone.custom ? ` (${product.tone.custom})` : ""}`
+        `Explicit screens: ${Array.isArray(product.screens) && product.screens.length > 0 ? product.screens.join(", ") : "infer from required features, flows, and entities"}`,
+        `Design direction: ${product.design?.direction ?? "derive a domain-specific visual direction from product context"}`,
+        `Tone: ${product.tone?.preset ?? "professional"}${product.tone?.custom ? ` (${product.tone.custom})` : ""}`
       ].join("\n")
     : "No product brief; generate a scaffold-only app.";
 
@@ -95,7 +98,7 @@ Use this run context:
 - Product brief: \`${scaffold.mode === "mvp" ? join(runDir, "product.yml") : "none"}\`
 - Generation plan: \`${join(runDir, "generation-plan.md")}\`
 
-Read the repository docs before generating:
+Read the repository docs before generating. Extract the constraints you need; do not restate or paste the docs in your response:
 
 - \`docs/architecture.md\`
 - \`docs/guardrails.md\`
@@ -145,6 +148,40 @@ ${recipes.map((recipe) => `- \`${recipe}\``).join("\n")}
 - Write a generated app README with setup, architecture notes, selected recipes, and next commands.
 - Do not install dependencies. Write package scripts and print install/run commands in the final response.
 
+## Product And Feature Contract
+
+- Treat every required feature, core flow, explicit screen, and declared entity as an acceptance criterion.
+- Before writing files, make a concise internal checklist that maps each required feature to routes, components, data contracts, fixtures, tests, and docs when applicable.
+- Implement 100% of the required features. If a required feature conflicts with validated stack choices, say so explicitly in the final response instead of silently omitting it.
+- Do not replace product-specific workflows with generic dashboards, generic cards, or placeholder-only pages.
+- Keep domains and responsibilities separate: product workflows live in \`src/features\`, reusable UI in \`src/components\`, data contracts/adapters/fixtures in \`src/data\`, schemas in \`src/schemas\`, and provider wiring only where the selected stack requires it.
+- Use product vocabulary in routes, navigation, component names, fixtures, empty states, and README notes.
+
+## Design Contract
+
+- Act as both product designer and software engineer.
+- Create a coherent product-specific visual direction from the product domain, audience, tone, and design direction.
+- Use the token system for brand expression; add semantic tokens or named variants when the product needs a distinct identity.
+- Keep layouts polished, responsive, accessible, and useful on first run.
+- Avoid one-note palettes, generic SaaS filler, decorative-only surfaces, and domain-mismatched UI patterns.
+
+## Efficiency Contract
+
+- Be token-conscious: inspect only the files needed, avoid repeating large context, and keep progress/final reporting concise.
+- Prefer focused, complete implementation over exploratory rewrites.
+- Do not add unrelated features or dependencies.
+
+## Final Response Contract
+
+Return a short report with:
+
+- generated app path and status
+- elapsed time if available from your runtime context
+- required features implemented and any skipped item
+- verification run status
+- estimated or reported token usage when available
+- next commands
+
 ## Existing Plan
 
 ${indent(plan)}
@@ -166,4 +203,152 @@ export async function ensureRunDir(runDir) {
 
 export function relativePath(path) {
   return relative(process.cwd(), path) || ".";
+}
+
+export function estimateTokenCount(value) {
+  return Math.ceil(String(value).length / 4);
+}
+
+export async function writeConstructionReport({
+  scaffold,
+  product,
+  runDir,
+  outputDir,
+  prompt,
+  durationMs,
+  status,
+  error
+}) {
+  const output = await summarizeGeneratedOutput(outputDir);
+  const promptTokens = estimateTokenCount(prompt);
+  const duration = formatDuration(durationMs);
+  const recipes = selectRecipes(scaffold);
+  const reportPath = join(runDir, "construction-report.md");
+  const productName = scaffold.mode === "mvp" ? product.product.name : "Scaffold";
+  const commands = packageCommands(scaffold.packageManager, outputDir);
+  const requiredFeatures = scaffold.mode === "mvp" ? product.requiredFeatures ?? [] : [];
+  const explicitScreens = scaffold.mode === "mvp" ? product.screens ?? [] : [];
+
+  const lines = [
+    "# Poiesis.ia Construction Report",
+    "",
+    "## Summary",
+    "",
+    `- Status: ${status}`,
+    `- App: ${productName}`,
+    `- Mode: ${scaffold.mode}`,
+    `- Output directory: \`${outputDir}\``,
+    `- Duration: ${duration}`,
+    `- Prompt size: ~${promptTokens.toLocaleString("en-US")} tokens (${prompt.length.toLocaleString("en-US")} chars)`,
+    "- Actual model token usage: unavailable from the current `codex exec` stream",
+    `- Generated files detected: ${output.exists ? output.fileCount : "output directory not found"}`,
+    `- Generated directories detected: ${output.exists ? output.directoryCount : "output directory not found"}`
+  ];
+
+  if (error) {
+    lines.push(`- Error: ${error.message}`);
+  }
+
+  lines.push("");
+  lines.push("## Implemented Blueprint");
+  lines.push("");
+  lines.push(`- Router: ${scaffold.router}`);
+  lines.push(`- Package manager: ${scaffold.packageManager}`);
+  lines.push(`- UI stack: ${scaffold.ui.library}, ${scaffold.ui.componentStructure}, token-backed Tailwind`);
+  lines.push(`- Tests: ${scaffold.testing.unit}`);
+  lines.push(`- Storybook: ${scaffold.testing.storybook ? "enabled" : "disabled"}`);
+  lines.push(`- Auth: ${scaffold.auth.enabled ? scaffold.auth.provider : "disabled"}`);
+  lines.push(`- Data access: ${scaffold.dataAccess.enabled ? `${scaffold.dataAccess.backend}/${scaffold.dataAccess.source}/${scaffold.dataAccess.delivery}` : "disabled"}`);
+  lines.push(`- Recipes: ${recipes.join(", ")}`);
+
+  if (requiredFeatures.length > 0) {
+    lines.push("");
+    lines.push("## Required Feature Checklist");
+    lines.push("");
+    for (const feature of requiredFeatures) {
+      lines.push(`- ${feature}`);
+    }
+  }
+
+  if (explicitScreens.length > 0) {
+    lines.push("");
+    lines.push("## Explicit Screens");
+    lines.push("");
+    for (const screen of explicitScreens) {
+      lines.push(`- ${screen}`);
+    }
+  }
+
+  lines.push("");
+  lines.push("## Next Commands");
+  lines.push("");
+  lines.push("```bash");
+  lines.push(commands.install);
+  lines.push(commands.dev);
+  lines.push("```");
+
+  const report = `${lines.join("\n")}\n`;
+  await writeFile(reportPath, report, "utf8");
+
+  return {
+    reportPath,
+    status,
+    duration,
+    promptTokens,
+    output
+  };
+}
+
+async function summarizeGeneratedOutput(outputDir) {
+  try {
+    await access(outputDir, fsConstants.F_OK);
+  } catch {
+    return { exists: false, fileCount: 0, directoryCount: 0 };
+  }
+
+  const ignoredDirectories = new Set([".git", ".next", "coverage", "dist", "node_modules", "storybook-static"]);
+  let fileCount = 0;
+  let directoryCount = 0;
+
+  async function walk(directory) {
+    const entries = await readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (ignoredDirectories.has(entry.name)) continue;
+        directoryCount += 1;
+        await walk(join(directory, entry.name));
+        continue;
+      }
+      if (entry.isFile()) {
+        fileCount += 1;
+      }
+    }
+  }
+
+  await walk(outputDir);
+  return { exists: true, fileCount, directoryCount };
+}
+
+function formatDuration(durationMs) {
+  if (!Number.isFinite(durationMs)) return "unknown";
+  if (durationMs < 1000) return `${durationMs}ms`;
+  const totalSeconds = Math.round(durationMs / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes === 0) return `${seconds}s`;
+  return `${minutes}m ${seconds}s`;
+}
+
+function packageCommands(packageManager, outputDir) {
+  const prefix = `cd ${outputDir}`;
+  if (packageManager === "npm") {
+    return { install: `${prefix} && npm install`, dev: "npm run dev" };
+  }
+  if (packageManager === "pnpm") {
+    return { install: `${prefix} && pnpm install`, dev: "pnpm dev" };
+  }
+  if (packageManager === "bun") {
+    return { install: `${prefix} && bun install`, dev: "bun dev" };
+  }
+  return { install: `${prefix} && yarn install`, dev: "yarn dev" };
 }

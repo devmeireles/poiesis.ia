@@ -22,5 +22,8 @@ Poiesis.ia is an interactive product-architect agent that helps any kind of user
 
 - A valid blueprint generates a Next.js TypeScript app.
 - The generated app installs, runs, and matches the selected mode.
+- MVP output implements every declared required feature or reports an explicit blocker.
+- MVP output reflects the declared product domain instead of a generic application shell.
 - The generated app includes clear README documentation.
 - Optional verification runs only when requested.
+- Construction reporting includes duration, implemented scope, token usage or estimate, and next steps.

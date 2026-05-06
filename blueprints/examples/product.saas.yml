@@ -14,6 +14,11 @@ goals:
   - Review team progress.
   - Surface key metrics.
 
+requiredFeatures:
+  - Operations overview with priority metrics.
+  - Task creation and status updates.
+  - Team activity review.
+
 coreFlows:
   - Sign in.
   - View dashboard.
@@ -25,6 +30,14 @@ entities:
   - task
   - activity
   - metric
+
+screens:
+  - Dashboard
+  - Tasks
+  - Activity
+
+design:
+  direction: focused operations workspace with dense task status, calm hierarchy, and quick admin actions
 
 tone:
   preset: professional

@@ -161,6 +161,19 @@ Defines who the app is for. This affects screen priorities, empty states, naviga
 
 Defines what the MVP must help users accomplish. Goals should drive screen inference.
 
+### `requiredFeatures`
+
+Defines the concrete feature commitments the generated MVP must deliver. These are acceptance criteria, not loose inspiration.
+
+Good examples:
+
+- Traveler preference questionnaire.
+- Budget, date, and party-size filters.
+- Admin destination manager with assignable tags.
+- Auto-generated travel suggestions from user preferences.
+
+Avoid vague catch-all items such as `etc`, `dashboard`, or `make it modern`.
+
 ### `coreFlows`
 
 Defines the primary user journeys, such as sign in, review dashboard, create item, filter records, or export report.
@@ -172,6 +185,17 @@ Defines the domain objects the UI should model, such as users, tasks, invoices, 
 ### `screens`
 
 Optional explicit screen list. If omitted, Poiesis.ia infers screens from goals, flows, and entities.
+
+### `design`
+
+Defines product-specific visual direction while keeping the implementation inside the token system.
+
+```yaml
+design:
+  direction: modern travel workspace with destination imagery, itinerary comparison, and crisp admin tools
+```
+
+Use this for visual tone, density, layout posture, and product atmosphere. Do not use it to request unsupported libraries, providers, backend behavior, or architecture changes.
 
 ### `tone`
 

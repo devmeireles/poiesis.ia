@@ -19,6 +19,7 @@ Unit tests should focus on contracts that help the next developer safely continu
 - user events call the expected callbacks
 - controlled and uncontrolled paths work when both are supported
 - mocked data-driven components render empty, loading, and populated states where applicable
+- required feature interactions have at least one focused test when they produce reusable feature components
 
 ## Test Data
 

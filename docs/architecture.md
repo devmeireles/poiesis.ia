@@ -28,6 +28,12 @@ tokens -> Tailwind mapping -> shadcn primitives -> atomic compositions -> produc
 
 This keeps MVP generation fast while still giving developers a stable place to extend visual identity later.
 
+The spine should produce product-specific results. The same tokens and component layers can support different domains, but the generated navigation, hierarchy, fixture data, workflows, and visual emphasis must come from the product brief.
+
+## Feature Acceptance
+
+`requiredFeatures` is the delivery contract for MVP mode. Inference may add helpful screens or data operations, but it must not replace or dilute the explicit feature list. Each required feature should have an implementation path through route, feature, component, data, test, and documentation layers when those layers apply.
+
 ## Data-Access Spine
 
 Generated features should depend on stable typed data operations, not on a specific backend shape.

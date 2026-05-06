@@ -6,6 +6,7 @@ required:
   - product
   - audience
   - goals
+  - requiredFeatures
   - coreFlows
   - entities
 
@@ -34,6 +35,10 @@ fields:
     type: array
     description: Product outcomes the MVP should support.
 
+  requiredFeatures:
+    type: array
+    description: Explicit feature commitments the generated MVP must implement. These are acceptance criteria, not inspiration.
+
   coreFlows:
     type: array
     description: Primary user journeys the generated screens should enable.
@@ -46,6 +51,15 @@ fields:
     type: array
     optional: true
     description: Optional explicit screen list. If omitted, screens are inferred.
+
+  design:
+    type: object
+    optional: true
+    description: Product-specific visual direction used to avoid generic application output while staying inside the token system.
+    fields:
+      direction:
+        type: string
+        description: Concise visual direction that informs theme tokens, layout hierarchy, and component composition.
 
   tone:
     type: object

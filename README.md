@@ -9,7 +9,7 @@ It asks questions, validates answers, writes `scaffold.yml` and `product.yml`, p
 Poiesis.ia supports two creation modes:
 
 - `scaffold`: a clean application spine for developers starting a new project.
-- `mvp`: a working product prototype with inferred screens, schemas, fixtures, optional auth, data access, tests, docs, and optional Storybook.
+- `mvp`: a working product prototype with required feature coverage, inferred screens, schemas, fixtures, optional auth, data access, tests, docs, and optional Storybook.
 
 The output is intentionally repeatable: the same valid input should produce the same app.
 
@@ -63,6 +63,7 @@ Each run writes:
 ```
 
 If construction is enabled, Poiesis.ia asks for an output directory such as `generated/signal-board` and runs `codex exec` with the generated construction prompt.
+After construction, it also writes `construction-report.md` with status, duration, implemented blueprint, prompt-token estimate, generated file count, and next commands.
 
 Run the smoke check:
 
@@ -150,6 +151,11 @@ goals:
   - Compare trends.
   - Inspect recent events.
 
+requiredFeatures:
+  - Dashboard overview.
+  - Metric comparison filters.
+  - Metric detail drilldown.
+
 coreFlows:
   - Open dashboard.
   - Filter metrics.
@@ -159,6 +165,13 @@ entities:
   - metric
   - event
   - report
+
+screens:
+  - Dashboard
+  - Metric detail
+
+design:
+  direction: analytical dashboard UI with dense comparison surfaces and clear status hierarchy
 
 tone:
   preset: analytical
@@ -242,7 +255,7 @@ Produces shadcn primitives, atomic folders, token setup, component tests, and ce
 
 ## Recipe Model
 
-Recipes are feature-level and generic by default. Provider and backend choices are variants inside recipes, not a recipe explosion.
+Recipes are feature-level and reusable by default. Provider and backend choices are variants inside recipes, not a recipe explosion. The generated app still uses the product brief to create domain-specific workflows, data, copy, and design.
 
 Current recipe set:
 
@@ -314,6 +327,7 @@ Poiesis.ia should reject unsupported or incomplete input before generation. It v
 - required technical fields
 - supported routers, package managers, auth providers, testing presets, and data sources
 - `product.yml` requirements for MVP mode
+- required-feature coverage for MVP mode
 - data-access compatibility
 - Storybook scope
 - design-system rules

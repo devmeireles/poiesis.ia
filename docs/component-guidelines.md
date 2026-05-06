@@ -66,6 +66,17 @@ Examples:
 
 MVP screens may assemble organisms directly, but reusable sections should not be trapped inside page files.
 
+## Product Feature Mapping
+
+Required product features should become explicit component and feature boundaries. A requested questionnaire, admin manager, comparison table, recommendation panel, or export action should not be reduced to a static card unless the brief only asks for read-only presentation.
+
+Keep responsibilities clear:
+
+- Product workflow state belongs in feature components or hooks.
+- Reusable layout and display pieces belong in atoms, molecules, and organisms.
+- Data loading and mutation details belong behind the service-layer adapter.
+- Auth decisions stay in the auth feature boundary.
+
 ## State Rules
 
 - Prefer controlled component APIs when the parent needs ownership.

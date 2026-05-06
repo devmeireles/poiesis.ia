@@ -40,6 +40,7 @@ Each generated story set should include the relevant parts of this checklist:
 - disabled, loading, error, empty, and active states
 - long text or dense data edge cases
 - composition examples
+- required-feature component states when a reusable component owns part of a requested workflow
 - keyboard-relevant interaction examples
 - responsive preview where layout changes matter
 
