@@ -1,0 +1,22 @@
+id: storybook
+name: Storybook
+feature: storybook
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+generates:
+  - .storybook/
+  - stories/
+validations:
+  - Stories are generated only for atoms, molecules, and organisms.
+  - Page stories are not generated.
+  - Stories use local fixtures or placeholder data.
+allowsAi:
+  enabled: true
+  paths:
+    - stories/
+  notes: AI may generate placeholder stories for atoms, molecules, and organisms only.

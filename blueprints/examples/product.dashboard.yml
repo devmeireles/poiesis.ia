@@ -1,0 +1,29 @@
+product:
+  name: Signal Board
+  summary: Analytics dashboard for monitoring product health.
+  domain: dashboard
+
+audience:
+  primary: product teams
+  roles:
+    - product manager
+    - analyst
+
+goals:
+  - Monitor important metrics.
+  - Compare trends.
+  - Inspect recent events.
+
+coreFlows:
+  - Open dashboard.
+  - Filter metrics.
+  - Inspect a metric detail.
+
+entities:
+  - metric
+  - event
+  - report
+
+tone:
+  preset: analytical
+  custom: clear metric language with minimal hype

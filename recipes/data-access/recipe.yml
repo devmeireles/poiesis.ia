@@ -1,0 +1,72 @@
+id: data-access
+name: Data Access
+feature: data
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+variants:
+  backend:
+    default: none
+    values:
+      - none
+      - next
+      - external
+  source:
+    default: fixtures
+    values:
+      - fixtures
+      - next-handlers
+      - msw
+      - http-client
+  adapter:
+    default: service-layer
+    values:
+      - service-layer
+  delivery:
+    default: local-service
+    values:
+      - local-service
+      - server-loader
+      - client-query
+      - hybrid
+  serverState:
+    default: none
+    values:
+      - none
+      - tanstack-query
+      - swr
+  clientState:
+    default: react-local
+    values:
+      - react-local
+      - context
+      - zustand
+generates:
+  - src/data/contracts/
+  - src/data/adapters/
+  - src/data/fixtures/
+  - src/data/client.ts
+  - optional provider wiring for query or state libraries
+  - optional typed HTTP adapter and `.env.example` entries when source is `http-client`
+  - optional Next handlers when source is `next-handlers`
+  - optional MSW handlers when source is `msw`
+validations:
+  - UI and feature components consume data through the generated adapter contract.
+  - Fixture data is local and deterministic.
+  - External endpoints are referenced through environment configuration, not hardcoded URLs.
+  - Next route handlers are optional and never required for backendless apps.
+  - Zod schemas remain the source of runtime validation.
+  - Context is not used as a generic fetched-data cache.
+  - Query providers are generated only when selected by state.server.
+  - Zustand is generated only for complex client state, not server data.
+  - HTTP adapters validate responses with Zod before returning data to features.
+allowsAi:
+  enabled: true
+  paths:
+    - src/data/fixtures/
+    - src/data/contracts/
+  notes: AI may generate placeholder fixtures and typed operation contracts from product.yml. It may not hardcode live service behavior.

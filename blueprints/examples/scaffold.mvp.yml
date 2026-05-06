@@ -1,0 +1,54 @@
+mode: mvp
+router: app
+packageManager: yarn
+typescript: true
+tailwind: true
+
+designSystem:
+  theme:
+    preset: poiesis-default
+    editable: true
+  tokens: true
+  strictTokenUsage: true
+  darkMode: true
+  responsiveTokens: true
+  allowArbitraryValues: false
+
+ui:
+  library: shadcn
+  componentStructure: atomic
+  localComponentLibrary: true
+
+testing:
+  unit: vitest
+  storybook: true
+  storybookStories:
+    - atoms
+    - molecules
+    - organisms
+
+dataAccess:
+  enabled: true
+  backend: none
+  source: fixtures
+  adapter: service-layer
+  delivery: local-service
+  state:
+    server: none
+    client: react-local
+    url: true
+    forms: react-hook-form
+  generateFixtures: true
+
+auth:
+  enabled: true
+  provider: mocked
+
+verification:
+  enabled: true
+  typecheck: true
+  unitTests: true
+  storybookBuild: true
+
+schemas:
+  library: zod

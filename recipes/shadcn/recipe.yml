@@ -1,0 +1,19 @@
+id: shadcn
+name: shadcn/ui Foundation
+feature: ui
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+generates:
+  - components.json
+  - src/components/ui/
+validations:
+  - shadcn component names are preserved.
+  - Primitive wrappers forward props and refs where applicable.
+  - Class names are merged through the generated `cn()` helper.
+allowsAi:
+  enabled: false

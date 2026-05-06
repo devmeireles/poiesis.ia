@@ -1,0 +1,18 @@
+id: schemas-zod
+name: Zod Schemas
+feature: schemas
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+generates:
+  - src/schemas/
+allowsAi:
+  enabled: true
+  paths:
+    - src/schemas/
+  notes: AI may generate Zod schemas from product.yml entities within recipe constraints.
+

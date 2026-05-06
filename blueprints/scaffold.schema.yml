@@ -1,0 +1,227 @@
+name: scaffold.schema
+version: 0.1.0
+description: Technical blueprint schema for Poiesis.ia.
+
+required:
+  - mode
+  - router
+  - packageManager
+  - ui
+  - typescript
+  - tailwind
+  - designSystem
+  - testing
+  - schemas
+
+fields:
+  mode:
+    type: enum
+    values:
+      - scaffold
+      - mvp
+
+  router:
+    type: enum
+    values:
+      - app
+      - pages
+
+  packageManager:
+    type: enum
+    default: yarn
+    values:
+      - yarn
+      - npm
+      - pnpm
+      - bun
+
+  typescript:
+    type: boolean
+    const: true
+
+  tailwind:
+    type: boolean
+    default: true
+
+  designSystem:
+    type: object
+    fields:
+      theme:
+        type: object
+        fields:
+          preset:
+            type: enum
+            default: poiesis-default
+            values:
+              - poiesis-default
+          editable:
+            type: boolean
+            default: true
+      tokens:
+        type: boolean
+        const: true
+      strictTokenUsage:
+        type: boolean
+        default: true
+      darkMode:
+        type: boolean
+        default: true
+      responsiveTokens:
+        type: boolean
+        default: true
+      allowArbitraryValues:
+        type: boolean
+        default: false
+
+  ui:
+    type: object
+    fields:
+      library:
+        type: enum
+        const: shadcn
+      componentStructure:
+        type: enum
+        default: atomic
+        values:
+          - atomic
+      localComponentLibrary:
+        type: boolean
+        default: false
+
+  testing:
+    type: object
+    fields:
+      unit:
+        type: enum
+        default: vitest
+        values:
+          - vitest
+          - jest
+      storybook:
+        type: boolean
+        default: false
+      storybookStories:
+        type: array
+        default:
+          - atoms
+          - molecules
+          - organisms
+
+  verification:
+    type: object
+    fields:
+      enabled:
+        type: boolean
+        default: false
+      typecheck:
+        type: boolean
+        default: true
+      unitTests:
+        type: boolean
+        default: true
+      storybookBuild:
+        type: boolean
+        default: false
+
+  dataAccess:
+    type: object
+    fields:
+      enabled:
+        type: boolean
+        default: false
+      backend:
+        type: enum
+        default: none
+        values:
+          - none
+          - next
+          - external
+      source:
+        type: enum
+        default: fixtures
+        values:
+          - fixtures
+          - next-handlers
+          - msw
+          - http-client
+      adapter:
+        type: enum
+        default: service-layer
+        values:
+          - service-layer
+      delivery:
+        type: enum
+        default: local-service
+        values:
+          - local-service
+          - server-loader
+          - client-query
+          - hybrid
+      state:
+        type: object
+        fields:
+          server:
+            type: enum
+            default: none
+            conditionalDefaults:
+              - when:
+                  dataAccess.delivery: client-query
+                default: tanstack-query
+              - when:
+                  dataAccess.delivery: hybrid
+                default: tanstack-query
+            values:
+              - none
+              - tanstack-query
+              - swr
+          client:
+            type: enum
+            default: react-local
+            values:
+              - react-local
+              - context
+              - zustand
+          url:
+            type: boolean
+            default: true
+          forms:
+            type: enum
+            default: react-hook-form
+            values:
+              - react-hook-form
+              - native
+      env:
+        type: object
+        optional: true
+        fields:
+          serverBaseUrl:
+            type: string
+            default: APP_API_BASE_URL
+          publicBaseUrl:
+            type: string
+            default: NEXT_PUBLIC_API_BASE_URL
+      generateFixtures:
+        type: boolean
+        default: true
+
+  auth:
+    type: object
+    fields:
+      enabled:
+        type: boolean
+        default: false
+      provider:
+        type: enum
+        default: mocked
+        values:
+          - mocked
+          - nextauth
+          - clerk
+          - supabase
+
+  schemas:
+    type: object
+    fields:
+      library:
+        type: enum
+        const: zod

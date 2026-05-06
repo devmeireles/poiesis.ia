@@ -1,0 +1,47 @@
+mode: scaffold
+router: app
+packageManager: yarn
+typescript: true
+tailwind: true
+
+designSystem:
+  theme:
+    preset: poiesis-default
+    editable: true
+  tokens: true
+  strictTokenUsage: true
+  darkMode: true
+  responsiveTokens: true
+  allowArbitraryValues: false
+
+ui:
+  library: shadcn
+  componentStructure: atomic
+  localComponentLibrary: false
+
+testing:
+  unit: vitest
+  storybook: false
+  storybookStories:
+    - atoms
+    - molecules
+    - organisms
+
+verification:
+  enabled: false
+
+dataAccess:
+  enabled: false
+  backend: none
+  source: fixtures
+  adapter: service-layer
+  delivery: local-service
+  state:
+    server: none
+    client: react-local
+    url: true
+    forms: react-hook-form
+  generateFixtures: false
+
+schemas:
+  library: zod

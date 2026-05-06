@@ -1,0 +1,31 @@
+id: auth
+name: Auth
+feature: auth
+supports:
+  modes:
+    - mvp
+  routers:
+    - app
+    - pages
+variants:
+  provider:
+    default: mocked
+    values:
+      - mocked
+      - nextauth
+      - clerk
+      - supabase
+generates:
+  - src/features/auth/
+  - provider-specific auth integration
+validations:
+  - Auth provider is one of the supported variants.
+  - Generated auth flow works on first run.
+  - Provider-specific code stays behind the auth feature boundary.
+  - UI uses the shared component and token rules.
+allowsAi:
+  enabled: true
+  paths:
+    - src/features/auth/
+  notes: AI may generate auth screen copy and placeholder UI states, but not provider contracts or core integration files.
+

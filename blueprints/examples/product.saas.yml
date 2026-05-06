@@ -1,0 +1,31 @@
+product:
+  name: Acme Ops
+  summary: Lightweight operations dashboard for small teams.
+  domain: saas
+
+audience:
+  primary: operations managers
+  roles:
+    - admin
+    - team member
+
+goals:
+  - Track operational tasks.
+  - Review team progress.
+  - Surface key metrics.
+
+coreFlows:
+  - Sign in.
+  - View dashboard.
+  - Create and update tasks.
+  - Review activity.
+
+entities:
+  - user
+  - task
+  - activity
+  - metric
+
+tone:
+  preset: professional
+  custom: concise, work-focused, and useful for operations teams

@@ -1,0 +1,19 @@
+id: testing-jest
+name: Jest And React Testing Library
+feature: testing
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+generates:
+  - jest.config.ts
+  - src/tests/
+validations:
+  - Component tests cover accessible rendering and important user events.
+  - Ref forwarding is tested for components that expose refs.
+  - Tests use local fixtures and do not call live services.
+allowsAi:
+  enabled: false

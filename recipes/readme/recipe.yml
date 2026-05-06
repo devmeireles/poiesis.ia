@@ -1,0 +1,18 @@
+id: readme
+name: Generated App README
+feature: docs
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+generates:
+  - README.md
+allowsAi:
+  enabled: true
+  paths:
+    - README.md
+  notes: README may include setup commands, architecture overview, recipe list, testing commands, Storybook commands, and customization notes.
+

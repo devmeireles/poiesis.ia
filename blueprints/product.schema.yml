@@ -1,0 +1,70 @@
+name: product.schema
+version: 0.1.0
+description: Optional product brief schema for MVP inference.
+
+required:
+  - product
+  - audience
+  - goals
+  - coreFlows
+  - entities
+
+fields:
+  product:
+    type: object
+    description: Product identity and summary used for MVP inference.
+    fields:
+      name:
+        type: string
+      summary:
+        type: string
+      domain:
+        type: string
+
+  audience:
+    type: object
+    description: Primary users and roles. Affects screens, empty states, navigation, and placeholder data.
+    fields:
+      primary:
+        type: string
+      roles:
+        type: array
+
+  goals:
+    type: array
+    description: Product outcomes the MVP should support.
+
+  coreFlows:
+    type: array
+    description: Primary user journeys the generated screens should enable.
+
+  entities:
+    type: array
+    description: Domain objects used to infer schemas, fixtures, screens, and data operations.
+
+  screens:
+    type: array
+    optional: true
+    description: Optional explicit screen list. If omitted, screens are inferred.
+
+  tone:
+    type: object
+    optional: true
+    description: Product copy and feeling for generated labels, empty states, and README language.
+    fields:
+      preset:
+        type: enum
+        default: professional
+        values:
+          - professional
+          - friendly
+          - bold
+          - calm
+          - analytical
+          - premium
+          - playful
+          - developer-first
+      custom:
+        type: string
+        optional: true
+        description: Optional user guidance that refines the selected preset without changing architecture or design-system rules.

@@ -1,0 +1,20 @@
+id: tailwind
+name: Tailwind CSS
+feature: styling
+supports:
+  modes:
+    - scaffold
+    - mvp
+  routers:
+    - app
+    - pages
+generates:
+  - tailwind.config.ts
+  - src/styles/
+  - src/styles/tokens.css
+validations:
+  - Token infrastructure is present.
+  - Component recipes consume token-backed utilities.
+  - Dark mode token values exist when enabled.
+allowsAi:
+  enabled: false
